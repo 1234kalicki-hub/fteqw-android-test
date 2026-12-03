@@ -32,9 +32,14 @@ jobs:
       run: |
         sdkmanager --install "ndk;21.4.7075529"
 
+    - name: Show project files
+      run: |
+        ls -la engine/droid
+        ls -la engine/droid/jni || true
+
     - name: Build C++ Core via ndk-build
       run: |
-        cd android
+        cd engine/droid
         ${ANDROID_SDK_ROOT}/ndk/21.4.7075529/ndk-build
 
     - name: Set up JDK 11 for Gradle
@@ -45,12 +50,17 @@ jobs:
 
     - name: Build Android Project
       run: |
-        cd android
-        chmod +x gradlew
-        ./gradlew assembleDebug
+        cd engine/droid
+        if [ -f gradlew ]; then
+          chmod +x gradlew
+          ./gradlew assembleDebug
+        else
+          echo "Brak gradlew w engine/droid"
+          exit 1
+        fi
 
     - name: Upload Finished APK
       uses: actions/upload-artifact@v4
       with:
         name: fteqw-android-debug-apk
-        path: android/app/build/outputs/apk/debug/*.apk
+        path: engine/droid/**/*.apk
