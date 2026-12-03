@@ -28,25 +28,28 @@ jobs:
       with:
         packages: ''
 
-    - name: Install NDK and platform
+    - name: Install platform and build-tools
       run: |
-        sdkmanager --install "ndk;21.4.7075529" "platforms;android-19" "build-tools;30.0.3"
+        sdkmanager --install "platforms;android-19" "build-tools;30.0.3"
+
+    - name: Install NDK r14b
+      run: |
+        cd ${ANDROID_SDK_ROOT}
+        wget -q https://dl.google.com/android/repository/android-ndk-r14b-linux-x86_64.zip
+        unzip -q android-ndk-r14b-linux-x86_64.zip
+        ls android-ndk-r14b/toolchains | head
 
     - name: Install Ant
       run: |
         sudo apt-get update
         sudo apt-get install -y ant
 
-    - name: Show droid parts of Makefile
-      run: |
-        grep -n -i "droid" engine/Makefile | head -100
-
     - name: Build FTEDroid
       run: |
         cd engine
         make droid-rel \
           DROID_SDK_PATH=${ANDROID_SDK_ROOT} \
-          DROID_NDK_PATH=${ANDROID_SDK_ROOT}/ndk/21.4.7075529 \
+          DROID_NDK_PATH=${ANDROID_SDK_ROOT}/android-ndk-r14b \
           ANT=ant \
           DROID_ARCH="armeabi-v7a" \
           -j4
