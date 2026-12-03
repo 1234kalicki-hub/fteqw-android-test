@@ -28,39 +28,31 @@ jobs:
       with:
         packages: ''
 
-    - name: Install Specific Older NDK
+    - name: Install NDK and platform
       run: |
-        sdkmanager --install "ndk;21.4.7075529"
+        sdkmanager --install "ndk;21.4.7075529" "platforms;android-19" "build-tools;30.0.3"
 
-    - name: Show project files
+    - name: Install Ant
       run: |
-        ls -la engine/droid
-        ls -la engine/droid/jni || true
+        sudo apt-get update
+        sudo apt-get install -y ant
 
-    - name: Build C++ Core via ndk-build
+    - name: Show droid parts of Makefile
       run: |
-        cd engine/droid
-        ${ANDROID_SDK_ROOT}/ndk/21.4.7075529/ndk-build
+        grep -n -i "droid" engine/Makefile | head -100
 
-    - name: Set up JDK 11 for Gradle
-      uses: actions/setup-java@v4
-      with:
-        java-version: '11'
-        distribution: 'temurin'
-
-    - name: Build Android Project
+    - name: Build FTEDroid
       run: |
-        cd engine/droid
-        if [ -f gradlew ]; then
-          chmod +x gradlew
-          ./gradlew assembleDebug
-        else
-          echo "Brak gradlew w engine/droid"
-          exit 1
-        fi
+        cd engine
+        make droid-rel \
+          DROID_SDK_PATH=${ANDROID_SDK_ROOT} \
+          DROID_NDK_PATH=${ANDROID_SDK_ROOT}/ndk/21.4.7075529 \
+          ANT=ant \
+          DROID_ARCH="armeabi-v7a" \
+          -j4
 
     - name: Upload Finished APK
       uses: actions/upload-artifact@v4
       with:
         name: fteqw-android-debug-apk
-        path: engine/droid/**/*.apk
+        path: engine/release/*.apk
