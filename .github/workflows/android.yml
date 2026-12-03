@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-android:
-    runs-on: ubuntu-22.04# Используем стабильную Unix-среду
+    runs-on: ubuntu-22.04 # Используем стабильную Unix-среду
 
     steps:
     - name: Checkout Code
