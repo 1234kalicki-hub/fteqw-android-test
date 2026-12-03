@@ -5,10 +5,11 @@ on:
     branches: [ master, main ] # Запуск сборки при каждом сохранении кода
   pull_request:
     branches: [ master, main ]
+  workflow_dispatch: 
 
 jobs:
   build-android:
-    runs-on: ubuntu-20.04 # Используем стабильную Unix-среду
+    runs-on: ubuntu-22.04# Используем стабильную Unix-среду
 
     steps:
     - name: Checkout Code
